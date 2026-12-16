@@ -51,6 +51,55 @@ app.get('/api/numeros', async (_req, res) => {
   }
 });
 
+// Reservar números durante 20 minutos
+app.post('/api/reservar', async (req, res) => {
+  if (!supabase) {
+    return res.status(503).json({
+      error: 'Base de datos no configurada.'
+    });
+  }
+
+  const { numeros, nombre, telefono } = req.body || {};
+
+  if (
+    !Array.isArray(numeros) ||
+    numeros.length === 0 ||
+    numeros.length > 20 ||
+    !numeros.every(n => Number.isInteger(n) && n >= 0 && n <= 999) ||
+    typeof nombre !== 'string' ||
+    typeof telefono !== 'string'
+  ) {
+    return res.status(400).json({
+      error: 'Datos de reserva inválidos.'
+    });
+  }
+
+  try {
+    const { data, error } = await supabase.rpc(
+      'reservar_numeros',
+      {
+        p_numeros: numeros,
+        p_comprador_nombre: nombre,
+        p_comprador_telefono: telefono
+      }
+    );
+
+    if (error) {
+      return res.status(409).json({
+        error: error.message
+      });
+    }
+
+    res.json(data);
+  } catch (error) {
+    console.error('Error al reservar:', error.message);
+
+    res.status(500).json({
+      error: 'No se pudo completar la reserva.'
+    });
+  }
+});
+
 const port = process.env.PORT || 3000;
 
 app.listen(port, () => {
