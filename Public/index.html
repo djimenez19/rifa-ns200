@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -7,23 +8,65 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header><span>LA TRIBU MOTERA CHILE</span><span class="tag">PROYECTO DEMO</span></header>
+  <header>
+    <span>LA TRIBU MOTERA CHILE</span>
+    <span class="tag">PROYECTO DEMO</span>
+  </header>
+
   <main>
     <section class="hero">
       <p class="eyebrow">RIFA MOTERA</p>
       <h1>GANA UNA<br><em>NS200 FI 2027</em></h1>
-      <p>Prototipo visual de la página. No se reciben pagos ni reservas.</p>
-      <div class="details"><strong>1.000 números</strong><strong>$5.000 CLP c/u</strong></div>
+      <p>Prototipo de reserva de números.</p>
+      <div class="details">
+        <strong>1.000 números</strong>
+        <strong>$5.000 CLP c/u</strong>
+      </div>
     </section>
+
     <section class="panel">
       <h2>Selecciona tus números</h2>
-      <p>Vista de demostración; la selección no se guarda.</p>
+      <p>Máximo 20 números por reserva.</p>
+
       <div id="numbers" class="numbers"></div>
+
       <p id="selection">Ningún número seleccionado.</p>
-      <button disabled>Continuar al pago (deshabilitado en demo)</button>
+
+      <div class="buyer-form">
+        <h2>Datos del comprador</h2>
+
+        <label for="nombre">Nombre completo</label>
+        <input
+          type="text"
+          id="nombre"
+          placeholder="Tu nombre completo"
+          maxlength="100"
+        >
+
+        <label for="telefono">Teléfono</label>
+        <input
+          type="tel"
+          id="telefono"
+          placeholder="+56 9 1234 5678"
+          maxlength="20"
+        >
+
+        <button id="reserveButton" type="button">
+          Probar reserva de números
+        </button>
+
+        <p id="reserveMessage">
+          DEMO: no se reciben pagos.
+        </p>
+      </div>
     </section>
-    <p class="notice">DEMO: este sitio todavía no está conectado a Mercado Pago ni preparado para ventas reales.</p>
+
+    <p class="notice">
+      DEMO: estamos probando el sistema. No realices pagos ni compartas
+      información personal real.
+    </p>
   </main>
+
   <script src="app.js"></script>
 </body>
 </html>
