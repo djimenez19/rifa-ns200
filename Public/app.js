@@ -2,7 +2,7 @@
 const container = document.querySelector('#numbers');
 const selected = new Set();
 
-for (let n = 0; n < 50; n++) {
+for (let n = 0; n < 1000; n++) {
   const button = document.createElement('button');
 
   button.textContent = String(n).padStart(3, '0');
