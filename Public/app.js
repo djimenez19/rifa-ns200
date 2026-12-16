@@ -1,30 +1,70 @@
 
 const container = document.querySelector('#numbers');
+const selection = document.querySelector('#selection');
+
 const selected = new Set();
 
-for (let n = 0; n < 1000; n++) {
-  const button = document.createElement('button');
+async function cargarNumeros() {
+  container.innerHTML = 'Cargando números...';
 
-  button.textContent = String(n).padStart(3, '0');
+  try {
+    const response = await fetch('/api/numeros');
 
-  button.addEventListener('click', () => {
-    if (selected.has(n)) {
-      selected.delete(n);
-    } else {
-      selected.add(n);
+    if (!response.ok) {
+      throw new Error('No se pudieron cargar los números.');
     }
 
-    button.classList.toggle('selected', selected.has(n));
+    const numeros = await response.json();
 
-    const numbers = [...selected]
-      .sort((a, b) => a - b)
-      .map(x => String(x).padStart(3, '0'));
+    container.innerHTML = '';
 
-    document.querySelector('#selection').textContent =
-      numbers.length
-        ? 'Seleccionados: ' + numbers.join(', ')
-        : 'Ningún número seleccionado.';
-  });
+    const disponibles = numeros.filter(n => n.estado === 'disponible').length;
+    const reservados = numeros.filter(n => n.estado === 'reservado').length;
+    const pagados = numeros.filter(n => n.estado === 'pagado').length;
 
-  container.appendChild(button);
+    numeros.forEach(item => {
+      const n = item.numero;
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.textContent = String(n).padStart(3, '0');
+      button.classList.add(item.estado);
+
+      if (item.estado !== 'disponible') {
+        button.disabled = true;
+      }
+
+      button.addEventListener('click', () => {
+        if (selected.has(n)) {
+          selected.delete(n);
+        } else {
+          selected.add(n);
+        }
+
+        button.classList.toggle('selected', selected.has(n));
+        actualizarSeleccion();
+      });
+
+      container.appendChild(button);
+    });
+
+    selection.textContent =
+      `Disponibles: ${disponibles} | Reservados: ${reservados} | Pagados: ${pagados}. Ningún número seleccionado.`;
+
+  } catch (error) {
+    container.innerHTML = 'Error al cargar los números.';
+    selection.textContent = error.message;
+  }
 }
+
+function actualizarSeleccion() {
+  const numbers = [...selected]
+    .sort((a, b) => a - b)
+    .map(n => String(n).padStart(3, '0'));
+
+  selection.textContent = numbers.length
+    ? 'Seleccionados: ' + numbers.join(', ')
+    : 'Ningún número seleccionado.';
+}
+
+cargarNumeros();
