@@ -1,6 +1,8 @@
 
 const container = document.querySelector('#numbers');
 const selection = document.querySelector('#selection');
+const reserveButton = document.querySelector('#reserveButton');
+const reserveMessage = document.querySelector('#reserveMessage');
 
 const selected = new Set();
 
@@ -15,12 +17,7 @@ async function cargarNumeros() {
     }
 
     const numeros = await response.json();
-
     container.innerHTML = '';
-
-    const disponibles = numeros.filter(n => n.estado === 'disponible').length;
-    const reservados = numeros.filter(n => n.estado === 'reservado').length;
-    const pagados = numeros.filter(n => n.estado === 'pagado').length;
 
     numeros.forEach(item => {
       const n = item.numero;
@@ -38,6 +35,12 @@ async function cargarNumeros() {
         if (selected.has(n)) {
           selected.delete(n);
         } else {
+          if (selected.size >= 20) {
+            reserveMessage.textContent =
+              'Puedes seleccionar máximo 20 números.';
+            return;
+          }
+
           selected.add(n);
         }
 
@@ -48,12 +51,11 @@ async function cargarNumeros() {
       container.appendChild(button);
     });
 
-    selection.textContent =
-      `Disponibles: ${disponibles} | Reservados: ${reservados} | Pagados: ${pagados}. Ningún número seleccionado.`;
+    actualizarSeleccion();
 
   } catch (error) {
-    container.innerHTML = 'Error al cargar los números.';
-    selection.textContent = error.message;
+    container.textContent = 'Error al cargar los números.';
+    reserveMessage.textContent = error.message;
   }
 }
 
@@ -66,5 +68,57 @@ function actualizarSeleccion() {
     ? 'Seleccionados: ' + numbers.join(', ')
     : 'Ningún número seleccionado.';
 }
+
+reserveButton.addEventListener('click', async () => {
+  const numeros = [...selected].sort((a, b) => a - b);
+  const nombre = document.querySelector('#nombre').value.trim();
+  const telefono = document.querySelector('#telefono').value.trim();
+
+  if (numeros.length === 0) {
+    reserveMessage.textContent = 'Selecciona al menos un número.';
+    return;
+  }
+
+  if (!nombre || !telefono) {
+    reserveMessage.textContent = 'Completa nombre y teléfono.';
+    return;
+  }
+
+  reserveButton.disabled = true;
+  reserveMessage.textContent = 'Procesando prueba de reserva...';
+
+  try {
+    const response = await fetch('/api/reservar', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        numeros,
+        nombre,
+        telefono
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'No se pudo reservar.');
+    }
+
+    selected.clear();
+
+    reserveMessage.textContent =
+      'Prueba correcta. Reserva temporal hasta: ' +
+      new Date(result.reservado_hasta).toLocaleString('es-CL');
+
+    await cargarNumeros();
+
+  } catch (error) {
+    reserveMessage.textContent = error.message;
+  } finally {
+    reserveButton.disabled = false;
+  }
+});
 
 cargarNumeros();
